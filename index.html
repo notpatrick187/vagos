@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Santos Vagos | Hawk</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+        
+        :root {
+            --vagos-yellow: #ffcc00;
+            --deep-yellow: #cc9900;
+            --dark-obsidian: #080705;
+            --panel-bg: rgba(26, 22, 10, 0.85);
+            --neon-glow: 0 0 15px rgba(255, 204, 0, 0.4);
+            --text-neon: #ffcc00;
+        }
+
+        /* Weiches Scrollen (Smooth Scroll) aktivieren */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--dark-obsidian);
+            background-image: 
+                linear-gradient(rgba(255, 204, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 204, 0, 0.03) 1px, transparent 1px),
+                radial-gradient(circle at center, #1a170c 0%, #050505 100%);
+            background-size: 30px 30px, 30px 30px, 100% 100%;
+            color: #e2e8f0;
+            padding: 100px 20px 50px; 
+            overflow-x: hidden;
+        }
+
+        /* --- STICKY NAVIGATION --- */
+        .sticky-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(8, 7, 5, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .nav-container {
+            max-width: 1050px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-links li a {
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+
+        .nav-links li a:hover {
+            color: var(--dark-obsidian);
+            background: var(--vagos-yellow);
+            box-shadow: var(--neon-glow);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { gap: 10px; }
+            .nav-links li a { font-size: 11px; padding: 3px 5px; }
+            body { padding-top: 130px; }
+        }
+
+        .cyber-container {
+            max-width: 1050px;
+            margin: 0 auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            border-radius: 4px;
+            box-shadow: var(--neon-glow), inset 0 0 20px rgba(204, 153, 0, 0.2);
+            position: relative;
+            padding: 50px;
+        }
+
+        .cyber-container::before, .cyber-container::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--vagos-yellow);
+        }
+        .cyber-container::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+        .cyber-container::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+        .terminal-header {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 1px dashed rgba(255, 204, 0, 0.3);
+            padding-bottom: 30px;
+            position: relative;
+        }
+
+        .terminal-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 42px;
+            letter-spacing: 5px;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.6), 0 0 20px rgba(204, 153, 0, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .terminal-header p {
+            color: var(--vagos-yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            scroll-margin-top: 80px; 
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '//';
+            color: var(--vagos-yellow);
+            margin-right: 10px;
+            text-shadow: var(--neon-glow);
+        }
+
+        .dossier-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .dossier-node {
+            background: rgba(18, 15, 5, 0.9);
+            border-left: 3px solid var(--deep-yellow);
+            padding: 15px;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.25s ease;
+        }
+
+        .dossier-node:hover {
+            border-left-color: var(--vagos-yellow);
+            background: rgba(204, 153, 0, 0.08);
+            box-shadow: inset 0 0 10px rgba(255, 204, 0, 0.1);
+            transform: scale(1.02);
+        }
+
+        .node-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--vagos-yellow);
+            letter-spacing: 1px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .node-value {
+            font-size: 18px;
+            color: #fff;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .text-block {
+            font-size: 16px;
+            color: #94a3b8;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .tactical-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .tactical-card {
+            background: linear-gradient(90deg, rgba(204,153,0,0.1) 0%, rgba(18,15,5,0.8) 100%);
+            border: 1px solid rgba(255, 204, 0, 0.1);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .tactical-card:hover {
+            border-color: var(--vagos-yellow);
+            box-shadow: var(--neon-glow);
+            background: linear-gradient(90deg, rgba(255,204,0,0.15) 0%, rgba(18,15,5,0.9) 100%);
+        }
+
+        .tactical-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tactical-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tactical-card h3::before {
+            content: '■';
+            color: var(--vagos-yellow);
+        }
+
+        .tactical-card p.preview-text {
+            color: #cbd5e1;
+            font-size: 15.5px;
+            margin-bottom: 0;
+        }
+
+        .expand-icon {
+            color: var(--vagos-yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .tactical-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out, margin-top 0.4s ease-out;
+            opacity: 0;
+        }
+
+        .tactical-card.active .tactical-details {
+            max-height: 400px;
+            opacity: 1;
+            margin-top: 20px;
+            border-top: 1px dashed rgba(255, 204, 0, 0.3);
+            padding-top: 20px;
+        }
+
+        .tactical-card.active .expand-icon {
+            transform: rotate(45deg);
+            color: #ff0055;
+        }
+
+        .organigram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            background: rgba(18, 15, 5, 0.6);
+            padding: 25px;
+            border: 1px dashed rgba(255, 204, 0, 0.2);
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .org-level {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .org-grid-vize {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        @media (max-width: 768px) {
+            .org-grid-vize {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        .org-box {
+            background: rgba(204, 153, 0, 0.1);
+            border: 1px solid var(--deep-yellow);
+            padding: 12px 20px;
+            border-radius: 3px;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(204, 153, 0, 0.2);
+            transition: 0.3s;
+        }
+
+        .org-box.vize-box {
+            background: rgba(255, 204, 0, 0.05);
+            border-color: rgba(255, 204, 0, 0.4);
+            min-width: unset;
+        }
+
+        .org-box:hover {
+            border-color: var(--vagos-yellow);
+            box-shadow: var(--neon-glow);
+            transform: translateY(-2px);
+        }
+
+        .org-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .org-name {
+            font-size: 15px;
+            color: #fff;
+            font-weight: bold;
+            margin-top: 4px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .org-range {
+            font-size: 11px;
+            color: var(--vagos-yellow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .org-line {
+            width: 2px;
+            height: 25px;
+            background: rgba(255, 204, 0, 0.3);
+        }
+
+        .rank-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .matrix-cell {
+            background: rgba(18, 15, 5, 0.7);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .matrix-cell:hover {
+            background: rgba(204, 153, 0, 0.1);
+            border-color: var(--vagos-yellow);
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .matrix-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .matrix-rank-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--vagos-yellow);
+            font-weight: bold;
+        }
+
+        .matrix-name {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 2px 0;
+        }
+
+        .matrix-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .matrix-status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--vagos-yellow);
+            border-radius: 50%;
+            box-shadow: var(--neon-glow);
+        }
+
+        .career-text {
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        .career-highlight {
+            color: var(--vagos-yellow);
+            font-weight: bold;
+        }
+
+        .terminal-footer {
+            border-top: 1px dashed rgba(255, 204, 0, 0.3);
+            margin-top: 50px;
+            padding-top: 30px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="sfx-click-new" src="https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3" preload="auto"></audio>
+
+    <nav class="sticky-nav">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="#info">Info</a></li>
+                <li><a href="#anspruch">Anspruch</a></li>
+                <li><a href="#erfahrung">Erfahrung</a></li>
+                <li><a href="#ziele">Ziele</a></li>
+                <li><a href="#regularien">Regularien</a></li>
+                <li><a href="#organigramm">Organigramm</a></li>
+                <li><a href="#raenge">Ränge</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="cyber-container">
+
+        <div class="terminal-header">
+            <h1>Los Santos Vagos</h1>
+            <p>Bewerbung als Leader</p>
+        </div>
+
+        <div class="section" id="info">
+            <div class="section-title">Persönliche Informationen</div>
+        
+            <div class="dossier-grid">
+                <div class="dossier-node">
+                    <div class="node-label">Reallife Name</div>
+                    <div class="node-value">Patrick</div>
+                </div>
+                <div class="dossier-node">
+                    <div class="node-label">Alter</div>
+                    <div class="node-value">17</div>
+                </div>
+                <div class="dossier-node">
+                    <div class="node-label">Discord</div>
+                    <div class="node-value">@notpatrickkk</div>
+                </div>
+                <div class="dossier-node">
+                    <div class="node-label">IC-Name</div>
+                    <div class="node-value">Patrick Hawk</div>
+                </div>
+                <div class="dossier-node">
+                    <div class="node-label">Static ID</div>
+                    <div class="node-value">44756</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="anspruch">
+            <div class="section-title">Führungsanspruch</div>
+            <div class="text-block">
+                <p>Sehr geehrte Administratoren,</p>
+                <br>
+                <p>Hiermit reiche ich mein Konzept für die Neuausrichtung der <span style="color:#fff; border-bottom:1px solid var(--vagos-yellow)">Los Santos Vagos</span> ein. Die Straßen von Los Santos fordern kein passives Abwarten, sondern taktische Brillanz, ununterbrochene Aktivität zur Primetime und ein absolut fehlerfreies, regelkonformes Fundament. Mit meiner Führung garantiere ich eine straff organisierte Hierarchie, maximale Aktivität und die strikte Einhaltung der Server Regeln.</p>
+            </div>
+        </div>
+
+        <div class="section" id="erfahrung">
+            <div class="section-title">Erfahrung (Klicken zum erweitern)</div>
+      
+            <div class="tactical-grid">
+                <div class="tactical-card expandable">
+                    <div class="tactical-header">
+                        <div>
+                            <h3>Erfahrung auf Majestic RP</h3>
+                            <p class="preview-text">Einblick in meinen Werdegang auf beiden Seiten, egal ob Spieler oder Admin.</p>
+                        </div>
+                        <div class="expand-icon">+</div>
+                    </div>
+                    <div class="tactical-details">
+                        <div class="career-text">
+                            Meine Karriere begann am 24.06.2024 bei den <span class="career-highlight">Los Santos Vagos</span>.
+                            Da mir die Umgebung zu ruhig war, wechselte ich zu <span class="career-highlight">The Bloods Gang</span>, wo ich schnell Ausbilder und kurz darauf Mitglied der Ausbildungsleitung wurde.
+                            Danach weckte der Staatsdienst mein Interesse: Ich trat der <span class="career-highlight">S.A.N.G</span> bei, wechselte aber für mehr Ermittlungsarbeit ins <span class="career-highlight">F.I.B (Detective Unit / G.T.F)</span>, wo ich bis Dezember blieb.<br><br>
+                            Nach einer Pause kehrte ich im Mai zurück: Erst zur Familie Matrix, dann ins <span class="career-highlight">Sheriff Department (SD)</span> und wieder ins <span class="career-highlight">F.I.B</span> (als Abteilungsleiter Human Resources).
+                            Anschließend zog es mich in die Führungsebenen im Crime-Bereich: <span class="career-highlight">Vize bei den Vagos</span>, Eventplanung (Rang 13) bei den Ballas, <span class="career-highlight">Vize bei der Familie Cartez</span> und Planungsebene bei The Families.<br><br>
+                            Schlussendlich fand ich meine feste Heimat wieder im State-Bereich: Nach einem Wechsel ins <span class="career-highlight">Government</span> (als Stellvertretender Verteidigungsminister) ging ich zurück ins Sheriff Department als <span class="career-highlight">Assistant Sheriff</span>.
+                            Durch diese weitreichende Erfahrung auf beiden Seiten des Gesetzes wurde ich ins Admin Team aufgenommen und war dort als <span class="career-highlight">Crime Curator, MCL & Forum Admin</span> tätig.
+                            Aktuell bin ich im <span class="career-highlight">FIB als Agent</span> tätig.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="ziele">
+            <div class="section-title">Ziele der Fraktion (Klicken zum erweitern)</div>
+        
+            <div class="tactical-grid">
+                
+                <div class="tactical-card expandable">
+                    <div class="tactical-header">
+                        <div>
+                            <h3>Absolute Event-Dominanz</h3>
+                            <p class="preview-text">Mein Ziel ist es, eine Gang aufzubauen, die auf dem Server jedes wichtige Event dominiert.</p>
+                        </div>
+                        <div class="expand-icon">+</div>
+                    </div>
+                    <div class="tactical-details">
+                        <div class="career-text">
+                            Um dieses Ziel zu erreichen, werden wir eine spezialisierte Einheit für Events wie Airdrops und MCL ins Leben rufen.
+                            Tägliches Training und strategische Disziplin garantieren, dass wir nicht als chaotischer Mob, sondern als strukturierte Gang auftreten.
+                            Wir wollen in der Rangliste unangefochten an der Spitze stehen und bei jedem Event massiven Druck aufbauen.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tactical-card expandable">
+                    <div class="tactical-header">
+                        <div>
+                            <h3>100% Turf-Karte Kontrollieren</h3>
+                            <p class="preview-text">Besonders im Bereich Turf wollen wir 100 % der gesamten Karte kontrollieren.</p>
+                        </div>
+                        <div class="expand-icon">+</div>
+                    </div>
+                    <div class="tactical-details">
+                        <div class="career-text">
+                            Turfs sind das Herzstück des Ghettos.
+                            Meine Führung sieht vor, die besten Schützen des Servers zu rekrutieren und ein starkes Turf Team aufzustellen.
+                            Dieses Team wird von allen Ghetto-Pflichten entbunden, solange Turf-Saison ist, um sich zu 100% auf die Übernahme der Gebiete zu fokussieren.
+                            Gelb wird die einzige Farbe auf der Karte sein.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tactical-card expandable">
+                    <div class="tactical-header">
+                        <div>
+                            <h3>Aktivität & Permanenter Druck</h3>
+                            <p class="preview-text">Der Fokus liegt darauf, die Fraktion stark, aktiv und konstant erfolgreich zu halten.</p>
+                        </div>
+                        <div class="expand-icon">+</div>
+                    </div>
+                    <div class="tactical-details">
+                        <div class="career-text">
+                            Quantität schlägt Qualität nicht, aber eine hohe Masse an qualitativen Spielern ist unaufhaltsam.
+                            Wir forcen eine hohe Prime-Time-Aktivität durch interne Belohnungssysteme für loyale Member. Wer der Gang seinen Einsatz zeigt, wird belohnt.
+                            Wer inaktiv ist, wird schnell aussortiert. So halten wir den Druck auf dem Server dauerhaft aufrecht und sichern unsere Position als führende Gang.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="section" id="regularien">
+            <div class="section-title">Regularien & Aufnahme (Klicken zum erweitern)</div>
+            
+            <div class="tactical-grid">
+                
+                <div class="tactical-card expandable">
+                    <div class="tactical-header">
+                        <div>
+                            <h3>Aufnahmekriterien</h3>
+                            <p class="preview-text">Was ein Anwärter mitbringen muss, um das Vagos-Gelb zu tragen.</p>
+                        </div>
+                        <div class="expand-icon">+</div>
+                    </div>
+                    <div class="tactical-details">
+                        <div class="career-text">
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li style="margin-bottom: 5px;">Mindest-Visumstufe 2</li>
+                                <li style="margin-bottom: 5px;">Geistige Reife und Respekt gegenüber der Leaderschaft</li>
+                                <li style="margin-bottom: 5px;">Ausgeprägte Kenntnisse des Server-Regelwerks</li>
+                                <li style="margin-bottom: 5px;">Hohe Aktivität, besonders zur Primetime</li>
+                                <li style="margin-bottom: 5px;">Ein funktionierendes Mikrofon und Discord-Aktivität</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="organigramm">
+            <div class="section-title">Fraktions-Organigramm</div>
+            <div class="organigram">
+                
+                <div class="org-level">
+                    <div class="org-box">
+                        <div class="org-title">El Patrón</div>
+                        <div class="org-name">Patrick Hawk</div>
+                        <div class="org-range">Rang 12</div>
+                    </div>
+                </div>
+                
+                <div class="org-line"></div>
+                
+                <div class="org-level">
+                    <div class="org-grid-vize">
+                        <div class="org-box vize-box">
+                            <div class="org-title">El Cabeza</div>
+                            <div class="org-name">TBA</div>
+                            <div class="org-range">Rang 11</div>
+                        </div>
+
+                        <div class="org-box vize-box">
+                            <div class="org-title">El Cabeza</div>
+                            <div class="org-name">TBA</div>
+                            <div class="org-range">Rang 11</div>
+                        </div>
+
+                        <div class="org-box vize-box">
+                            <div class="org-title">El Cabeza</div>
+                            <div class="org-name">TBA</div>
+                            <div class="org-range">Rang 11</div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="section" id="raenge">
+            <div class="section-title">Das Rangsystem</div>
+            <div class="rank-matrix">
+                
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 12</span>
+                        <span class="matrix-name">El Patrón</span>
+                        <span class="matrix-desc">Leader</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 11</span>
+                        <span class="matrix-name">El Cabeza</span>
+                        <span class="matrix-desc">Rechte Hand des Leaders</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 10</span>
+                        <span class="matrix-name">El Chefe de Sicario</span>
+                        <span class="matrix-desc">Leiter der Turfer</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 09</span>
+                        <span class="matrix-name">El Capataz</span>
+                        <span class="matrix-desc">Event Leitung</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 08</span>
+                        <span class="matrix-name">El Sicario</span>
+                        <span class="matrix-desc">Turfer</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 07</span>
+                        <span class="matrix-name">El Soldado</span>
+                        <span class="matrix-desc">Erfahrenes Gang Mitglied</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 06</span>
+                        <span class="matrix-name">El Matón</span>
+                        <span class="matrix-desc">Ghetto-Schläger</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 05</span>
+                        <span class="matrix-name">El Traficante</span>
+                        <span class="matrix-desc">Drogendealer</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 04</span>
+                        <span class="matrix-name">El Bandido</span>
+                        <span class="matrix-desc">Volles Mitglied</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 03</span>
+                        <span class="matrix-name">El Amigo</span>
+                        <span class="matrix-desc">Homie und Bündnis Partner</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 02</span>
+                        <span class="matrix-name">El Novato</span>
+                        <span class="matrix-desc">Neues Mitglied</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+                <div class="matrix-cell">
+                    <div class="matrix-info">
+                        <span class="matrix-rank-num">Rang 01</span>
+                        <span class="matrix-name">Snitch</span>
+                        <span class="matrix-desc">Straffrang</span>
+                    </div>
+                    <div class="matrix-status-dot"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Schlusswort</div>
+            <div class="text-block">
+                <p>Ich bin absolut bereit, diese Aufgabe zu übernehmen und die Los Santos Vagos zur unangefochtenen Nummer Eins zu machen.
+                Über eine Einladung zum Gespräch freue ich mich.</p>
+                <br>
+                <p>Digital signiert,</p>
+                <p style="color: var(--vagos-yellow); font-family: 'Orbitron', sans-serif; font-weight: bold;">Patrick Hawk</p>
+            </div>
+        </div>
+
+        <div class="terminal-footer">
+            SECURE TERMINAL // LSV_APPLICATION_LOADED // 2026 ©
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Dies ist die Sound-Datei, die vorher der Hover-Sound war
+            const sfxClickNew = document.getElementById('sfx-click-new');
+            
+            // Etwas lauter gestellt, damit man es als Klick gut hört
+            sfxClickNew.volume = 0.35;
+
+            // Expandable Cards Logic (Karten aufklappen)
+            const expandables = document.querySelectorAll('.expandable');
+            expandables.forEach(card => {
+                
+                // NUR BEIM KLICK WIRD DER SOUND ABGESPIELT
+                card.addEventListener('click', () => {
+                    card.classList.toggle('active');
+                    sfxClickNew.currentTime = 0;
+                    sfxClickNew.play().catch(() => {});
+                });
+            });
+        });
+    </script>
+</body>
+</html>
